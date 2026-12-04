@@ -2,6 +2,10 @@
 
 PHP (PDO) + MySQL + Bootstrap 5 project. Public website + Customer panel + Admin panel + Rider panel.
 
+## Netlify deployment
+
+Netlify publishes the static service overview in `public/` without a build command. The publish directory deliberately excludes the PHP application and database files. Live tracking, booking, account access, and dashboards require a PHP/MySQL host; see the setup below to run the full app.
+
 ## Setup (XAMPP / WAMP / Laragon)
 
 1. Copy the `courier` folder into `C:\xampp\htdocs\`
