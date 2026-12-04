@@ -9,11 +9,20 @@ if (session_status() === PHP_SESSION_NONE) {
 date_default_timezone_set('Asia/Dhaka');
 
 // ---------- Database settings (XAMPP default) ----------
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'courier_db');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+$host = getenv('MYSQLHOST') ?: getenv('DB_HOST') ?: 'localhost';
+$port = getenv('MYSQLPORT') ?: getenv('DB_PORT') ?: '3306';
+$db   = getenv('MYSQLDATABASE') ?: getenv('DB_NAME') ?: 'railway';
+$user = getenv('MYSQLUSER') ?: getenv('DB_USER') ?: 'root';
+$pass = getenv('MYSQLPASSWORD') ?: getenv('DB_PASSWORD') ?: '';
 
+$conn = mysqli_connect($host, $user, $pass, $db, (int)$port);
+
+if (!$conn) {
+    error_log("Database connection error: " . mysqli_connect_error());
+    die("Database connection failed. Please check server configuration.");
+}
+
+mysqli_set_charset($conn, "utf8mb4");
 // ---------- Auto-detect base URL (works in /htdocs/courier) ----------
 $docRoot = str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'] ?? ''));
 $appRoot = str_replace('\\', '/', __DIR__);
