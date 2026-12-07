@@ -8,12 +8,27 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 date_default_timezone_set('Asia/Dhaka');
 
+// Helper to read environment variables reliably
+$env = static function (string $key, string $default = ''): string {
+    $val = getenv($key);
+    if ($val !== false && $val !== '') {
+        return trim((string)$val);
+    }
+    if (isset($_ENV[$key]) && $_ENV[$key] !== '') {
+        return trim((string)$_ENV[$key]);
+    }
+    if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') {
+        return trim((string)$_SERVER[$key]);
+    }
+    return $default;
+};
+
 // ---------- Database settings ----------
-$host = getenv('MYSQLHOST') ?: getenv('DB_HOST') ?: 'localhost';
-$port = getenv('MYSQLPORT') ?: getenv('DB_PORT') ?: '3306';
-$db   = getenv('MYSQLDATABASE') ?: getenv('DB_NAME') ?: 'courier_db';
-$user = getenv('MYSQLUSER') ?: getenv('DB_USER') ?: 'root';
-$pass = getenv('MYSQLPASSWORD') ?: getenv('DB_PASSWORD') ?: '';
+$host = $env('MYSQLHOST') ?: $env('DB_HOST') ?: 'localhost';
+$port = $env('MYSQLPORT') ?: $env('DB_PORT') ?: '3306';
+$db   = $env('MYSQLDATABASE') ?: $env('DB_NAME') ?: 'courier_db';
+$user = $env('MYSQLUSER') ?: $env('DB_USER') ?: 'root';
+$pass = $env('MYSQLPASSWORD') ?: $env('DB_PASSWORD') ?: '';
 
 $conn = mysqli_connect($host, $user, $pass, $db, (int)$port);
 
@@ -23,6 +38,7 @@ if (!$conn) {
 }
 
 mysqli_set_charset($conn, "utf8mb4");
+
 // ---------- Auto-detect base URL ----------
 $docRoot = str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'] ?? ''));
 $appRoot = str_replace('\\', '/', __DIR__);
